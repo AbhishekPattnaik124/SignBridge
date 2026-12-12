@@ -1,0 +1,207 @@
+/* SignBridge Clinical OS — Real-World Enterprise Medical Design System */
+:root {
+  --bg-canvas: #F6F5F1;         /* Clean Warm Alabaster Canvas */
+  --bg-surface: #FFFFFF;        /* Pure Crisp Surface */
+  --bg-subtle: #F0EDE6;         /* Soft Neutral Tint */
+  --bg-hover: #FAF9F6;
+
+  --border-hairline: #E4E0D8;
+  --border-strong: #D1CBC0;
+  --border-focus: #0F766E;
+
+  --text-primary: #18181B;      /* Crisp Zinc 900 */
+  --text-secondary: #52525B;    /* Zinc 600 */
+  --text-muted: #71717A;        /* Zinc 500 */
+
+  --brand-teal: #0F766E;        /* Primary Clinical Teal */
+  --brand-teal-light: #F0FDFA;
+  --brand-amber: #B45309;       /* Secondary Warm Amber */
+  --brand-amber-light: #FFFBEB;
+  --status-danger: #DC2626;
+  --status-success: #15803D;
+
+  --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.04);
+  --shadow-md: 0 4px 12px rgba(24, 24, 27, 0.05), 0 1px 3px rgba(24, 24, 27, 0.03);
+  --shadow-lg: 0 12px 28px rgba(24, 24, 27, 0.08);
+
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Backward-compatible variable aliases */
+  --bg-primary: var(--bg-canvas);
+  --bg-secondary: var(--bg-subtle);
+  --bg-card: var(--bg-surface);
+  --bg-card-hover: var(--bg-hover);
+  --border: var(--border-hairline);
+  --accent-yellow: var(--brand-amber);
+  --accent-cyan: var(--brand-teal);
+  --accent-red: var(--status-danger);
+  --accent-green: var(--status-success);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  outline: none;
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* Subtle refined scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #D4D0C7;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #A8A29E;
+}
+
+.touch-target-lg {
+  min-height: 52px;
+  min-width: 52px;
+}
+
+/* Emergency Strobe (only active when SOS banner triggered) */
+@keyframes emergency-strobe {
+  0%, 100% {
+    background-color: #DC2626;
+  }
+  50% {
+    background-color: #B91C1C;
+  }
+}
+
+.sos-strobe-active {
+  animation: emergency-strobe 1s infinite ease-in-out;
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.65; }
+}
+
+@keyframes waveBar1 { 0%, 100% { height: 5px; } 50% { height: 18px; } }
+@keyframes waveBar2 { 0%, 100% { height: 9px; } 50% { height: 15px; } }
+@keyframes waveBar3 { 0%, 100% { height: 4px; } 50% { height: 20px; } }
+@keyframes waveBar4 { 0%, 100% { height: 11px; } 50% { height: 14px; } }
+@keyframes waveBar5 { 0%, 100% { height: 6px; } 50% { height: 19px; } }
+
+/* Process 6: WCAG AAA High-Contrast & Large Touch Accessibility Theme */
+.wcag-aaa {
+  --bg-canvas: #09090B;
+  --bg-surface: #18181B;
+  --bg-subtle: #27272A;
+  --bg-hover: #27272A;
+  --border-hairline: #52525B;
+  --border-strong: #F4F4F5;
+  --border-focus: #FDE047;
+  --text-primary: #FFFFFF;
+  --text-secondary: #F4F4F5;
+  --text-muted: #D4D4D8;
+  --brand-teal: #14B8A6;
+  --brand-teal-light: #134E4A;
+  --brand-amber: #FBBF24;
+  --brand-amber-light: #451A03;
+}
+
+.wcag-aaa button {
+  min-height: 40px;
+}
+
+/* Glassmorphic Boxes & Containers with Random Multi-Theme Backdrop */
+main [style*="var(--bg-surface)"] {
+  background:
+    linear-gradient(135deg, rgba(255, 253, 248, 0.76) 0%, rgba(246, 241, 230, 0.84) 100%),
+    var(--glass-box-url, url('/bg-theme-2.jpg')) center / cover no-repeat !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.8) !important;
+  box-shadow: 0 12px 32px rgba(24, 24, 27, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+}
+
+.wcag-aaa main [style*="var(--bg-surface)"] {
+  background: var(--bg-surface) !important;
+  backdrop-filter: none;
+  border: 1px solid var(--border-hairline) !important;
+}
+
+.sb-surface {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.glass-card-hover {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.glass-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--border-strong) !important;
+}
+
+@media print {
+  header,
+  aside,
+  .no-print {
+    display: none !important;
+  }
+  body,
+  main {
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    background: #FFFFFF !important;
+  }
+  .print-modal-backdrop {
+    position: static !important;
+    background: #FFFFFF !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+  }
+  .print-modal-sheet {
+    box-shadow: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    border: none !important;
+    background: #FFFFFF !important;
+    padding: 0 !important;
+  }
+  .print-notice-sheet {
+    max-height: none !important;
+    overflow: visible !important;
+    border: 1px solid #D4D0C7 !important;
+    background: #FFFFFF !important;
+  }
+}
