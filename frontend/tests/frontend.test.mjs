@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -23,6 +25,12 @@ const {
   getPendingOfflineEncounters,
   flushOfflineEncounters,
 } = await import('../src/services/offlineQueue.js');
+const {
+  isAuthenticatedSession,
+  loadStoredAuthSession,
+  persistAuthSession,
+  clearAuthSession,
+} = await import('../src/services/authGate.js');
 
 test('offlineQueue enqueues, persists, and flushes partially/completely', async () => {
   store.clear();
@@ -53,4 +61,110 @@ test('offlineQueue enqueues, persists, and flushes partially/completely', async 
   assert.equal(fullRes.syncedCount, 1);
   assert.equal(fullRes.remainingCount, 0);
   assert.equal(getPendingOfflineEncounters().length, 0);
+});
+
+test('authGate denies anonymous visitors and prevents preloaded named PHI in App.jsx', () => {
+  store.clear();
+
+  // Anonymous or tokenless legacy session must NOT pass authentication gate
+  assert.equal(loadStoredAuthSession(globalThis.localStorage), null);
+  assert.equal(isAuthenticatedSession(null), false);
+  assert.equal(isAuthenticatedSession({ role: 'kiosk', actor_name: 'Hospital Kiosk Terminal' }), false);
+
+  // Authenticated session persists and clears cleanly
+  const validSession = { role: 'clinician', actor_name: 'Dr. Test', access_token: 'hdr.payload.sig' };
+  persistAuthSession(validSession, globalThis.localStorage);
+  assert.equal(isAuthenticatedSession(loadStoredAuthSession(globalThis.localStorage)), true);
+
+  clearAuthSession(globalThis.localStorage);
+  assert.equal(loadStoredAuthSession(globalThis.localStorage), null);
+
+  // Verify App.jsx gates UI on isAuthenticatedSession and holds no hardcoded initial PHI
+  const appSource = fs.readFileSync(path.resolve('src/App.jsx'), 'utf8');
+  assert.equal(appSource.includes('Rahul Sahoo'), false);
+  assert.equal(appSource.includes('Doctor, I am experiencing severe stomach pain.'), false);
+  assert.ok(appSource.includes('if (!isAuthenticatedSession(authSession))'));
+  assert.ok(appSource.includes('useState(null)'));
+});
+
+test('CSS root theme tokens meet WCAG 2.0 AA >= 4.5:1 color contrast', () => {
+  const css = fs.readFileSync(path.resolve('src/index.css'), 'utf8');
+  const rootMatch = css.match(/:root\s*\{([\s\S]*?)\}/);
+  assert.ok(rootMatch, ':root tokens block missing');
+  const vars = {};
+  for (const [, name, val] of rootMatch[1].matchAll(/(--[a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{6})\s*;/g)) {
+    vars[name] = val;
+  }
+  const relLum = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a, b) => {
+    const l1 = Math.max(relLum(a), relLum(b));
+    const l2 = Math.min(relLum(a), relLum(b));
+    return (l1 + 0.05) / (l2 + 0.05);
+  };
+
+  for (const bgKey of ['--bg-canvas', '--bg-surface', '--bg-subtle']) {
+    for (const fgKey of ['--text-primary', '--text-secondary', '--text-muted', '--brand-teal']) {
+      const ratio = contrast(vars[fgKey], vars[bgKey]);
+      assert.ok(ratio >= 4.5, `${fgKey} (${vars[fgKey]}) on ${bgKey} (${vars[bgKey]}) contrast ${ratio.toFixed(2)} < 4.5`);
+    }
+  }
+  assert.ok(contrast('#FFFFFF', vars['--brand-teal']) >= 4.5);
+  assert.ok(contrast('#FFFFFF', vars['--status-success']) >= 4.5);
+});
+
+test('all <select> elements across JSX have accessible names', () => {
+  const srcRoot = path.resolve('src');
+  const jsxFiles = [];
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.name.endsWith('.jsx')) jsxFiles.push(full);
+    }
+  };
+  walk(srcRoot);
+
+  const missing = [];
+  for (const file of jsxFiles) {
+    const src = fs.readFileSync(file, 'utf8');
+    for (const match of src.matchAll(/<select\b([^>]*)>/g)) {
+      const attrs = match[1];
+      if (!/aria-label=|aria-labelledby=/.test(attrs)) {
+        missing.push(`${path.relative(srcRoot, file)} (${attrs.trim().slice(0, 60)})`);
+      }
+    }
+  }
+  assert.deepEqual(missing, []);
+});
+
+test('all icon-only <button> elements across JSX have discernible aria-label', () => {
+  const srcRoot = path.resolve('src');
+  const jsxFiles = [];
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.name.endsWith('.jsx')) jsxFiles.push(full);
+    }
+  };
+  walk(srcRoot);
+
+  const missing = [];
+  for (const file of jsxFiles) {
+    const src = fs.readFileSync(file, 'utf8');
+    for (const m of src.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)) {
+      const attrs = m[1];
+      const stripped = m[2].replace(/<[^>]+>/g, '').trim();
+      if (!stripped && !/aria-label=|aria-labelledby=/.test(attrs)) {
+        missing.push(path.relative(srcRoot, file));
+      }
+    }
+  }
+  assert.deepEqual(missing, []);
 });

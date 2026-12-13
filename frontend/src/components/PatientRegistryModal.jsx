@@ -7,7 +7,7 @@ export default function PatientRegistryModal({
   onSelectPatient,
   onClose,
 }) {
-  const [patients, setPatients] = useState([activePatient]);
+  const [patients, setPatients] = useState(activePatient ? [activePatient] : []);
   const [loading, setLoading] = useState(true);
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -129,6 +129,8 @@ export default function PatientRegistryModal({
           <button
             type="button"
             onClick={onClose}
+            aria-label="Close Patient Registry modal"
+            title="Close Patient Registry modal"
             style={{ background: 'transparent', color: 'var(--text-muted)', padding: '4px' }}
           >
             <X size={18} />
@@ -294,10 +296,12 @@ export default function PatientRegistryModal({
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '4px' }}>
+                  <label htmlFor="patient-blood-group-select" style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '4px' }}>
                     Blood Group
                   </label>
                   <select
+                    id="patient-blood-group-select"
+                    aria-label="Blood Group"
                     value={bloodGroup}
                     onChange={(e) => setBloodGroup(e.target.value)}
                     style={{ width: '100%', padding: '9px 10px', borderRadius: '8px', border: '1px solid var(--border-strong)', fontSize: '13px', background: '#fff' }}
@@ -310,10 +314,12 @@ export default function PatientRegistryModal({
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '4px' }}>
+                <label htmlFor="patient-disability-select" style={{ display: 'block', fontSize: '11px', fontWeight: '700', color: 'var(--text-secondary)', marginBottom: '4px' }}>
                   Accessibility Profile
                 </label>
                 <select
+                  id="patient-disability-select"
+                  aria-label="Accessibility Profile"
                   value={disabilityType}
                   onChange={(e) => setDisabilityType(e.target.value)}
                   style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid var(--border-strong)', fontSize: '13px', background: '#fff' }}

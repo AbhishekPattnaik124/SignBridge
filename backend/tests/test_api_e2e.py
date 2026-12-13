@@ -51,6 +51,9 @@ def test_health_and_readiness():
     r_health = _run(_req("GET", "/health"))
     assert r_health.status_code == 200
     assert r_health.json()["status"] == "healthy"
+    assert r_health.headers.get("x-frame-options") == "SAMEORIGIN"
+    assert r_health.headers.get("x-content-type-options") == "nosniff"
+    assert "frame-ancestors 'self'" in r_health.headers.get("content-security-policy", "")
 
     r_ready = _run(_req("GET", "/ready"))
     assert r_ready.status_code == 200
@@ -700,6 +703,13 @@ def test_prune_gateway_and_gnani_vachana_providers():
     assert "or-IN" in prov["gnani_vachana"]["supported_locales"]
     assert "adaption_labs" in prov
     assert prov["adaption_labs"]["domains"] == ["medical", "language"]
+    assert "featherless_ai" in prov
+    assert prov["featherless_ai"]["model"] == "Qwen/Qwen2.5-7B-Instruct"
+    assert "graphify" in prov
+    assert prov["graphify"]["graph_path"] == "graphify-out/graph.json"
+    if prov["graphify"]["available"]:
+        assert prov["graphify"]["nodes"] > 100
+        assert prov["graphify"]["edges"] > 100
 
     r_dom = _run(_req("GET", "/api/translate/adaption/domains"))
     assert r_dom.status_code == 200

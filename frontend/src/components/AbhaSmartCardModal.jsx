@@ -60,7 +60,7 @@ export default function AbhaSmartCardModal({ onClose, patientData }) {
                 width: '36px',
                 height: '36px',
                 borderRadius: '10px',
-                background: 'linear-gradient(135deg, #0F766E 0%, #14B8A6 100%)',
+                background: 'linear-gradient(135deg, #115E59 0%, #0F766E 100%)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -82,6 +82,8 @@ export default function AbhaSmartCardModal({ onClose, patientData }) {
           <button
             type="button"
             onClick={onClose}
+            aria-label="Close ABHA Smart Card modal"
+            title="Close ABHA Smart Card modal"
             style={{
               background: 'rgba(217, 180, 130, 0.25)',
               border: 'none',
@@ -339,7 +341,7 @@ export default function AbhaSmartCardModal({ onClose, patientData }) {
                   justifyContent: 'space-between',
                   alignItems: 'center',
                   fontSize: '10px',
-                  color: 'rgba(255, 255, 255, 0.5)',
+                  color: 'rgba(255, 255, 255, 0.82)',
                 }}
               >
                 <span>National Health Helpline: 14477 (Toll-Free)</span>
@@ -380,7 +382,7 @@ export default function AbhaSmartCardModal({ onClose, patientData }) {
               style={{
                 padding: '10px 18px',
                 borderRadius: '12px',
-                background: 'linear-gradient(135deg, #0F766E 0%, #14B8A6 100%)',
+                background: 'linear-gradient(135deg, #115E59 0%, #0F766E 100%)',
                 color: '#FFFFFF',
                 border: 'none',
                 fontSize: '13px',

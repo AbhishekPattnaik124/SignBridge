@@ -1,8 +1,10 @@
 import base64
 import io
+import json
 import re
 import struct
 import wave
+from pathlib import Path
 from typing import List, Optional, Dict, Any
 import httpx
 import numpy as np
@@ -11,7 +13,12 @@ from pydantic import BaseModel, Field
 
 from app.core.adaption_client import has_adaption_credentials
 from app.core.config import settings
-from app.core.gemini_client import generate_clinical_text, get_prune_telemetry, has_llm_credentials
+from app.core.gemini_client import (
+    generate_clinical_text,
+    get_featherless_telemetry,
+    get_prune_telemetry,
+    has_llm_credentials,
+)
 from app.core.tts_engine import synthesize_speech_mp3
 
 router = APIRouter()
@@ -283,9 +290,34 @@ async def _transcribe_with_gnani_vachana(audio_bytes: bytes, mime_type: str, lan
     return None
 
 
+def _get_graphify_summary() -> Dict[str, Any]:
+    """Reads Graphify AST knowledge-graph metrics from graphify-out/graph.json when available."""
+    repo_root = Path(__file__).resolve().parents[4]
+    graph_file = repo_root / "graphify-out" / "graph.json"
+    if not graph_file.is_file():
+        return {"available": False, "graph_path": "graphify-out/graph.json"}
+    try:
+        payload = json.loads(graph_file.read_text(encoding="utf-8"))
+        nodes = payload.get("nodes") or []
+        links = payload.get("links") or payload.get("edges") or []
+        communities = {n.get("community") for n in nodes if isinstance(n, dict) and n.get("community") is not None}
+        return {
+            "available": True,
+            "graph_path": "graphify-out/graph.json",
+            "report_path": "graphify-out/GRAPH_REPORT.md",
+            "interactive_html": "graphify-out/graph.html",
+            "nodes": len(nodes),
+            "edges": len(links),
+            "communities": len(communities),
+            "built_at_commit": payload.get("built_at_commit"),
+        }
+    except Exception:
+        return {"available": False, "graph_path": "graphify-out/graph.json"}
+
+
 @router.get("/providers", status_code=status.HTTP_200_OK, summary="Speech & AI Provider Telemetry")
 async def get_speech_and_ai_providers():
-    """Reports active voice (Gnani.ai Vachana) and LLM Gateway (Prune + Gemini) status."""
+    """Reports active voice (Gnani.ai Vachana), LLM Gateway (Prune + Gemini), Adaption, and Graphify status."""
     return {
         "gnani_vachana": {
             "configured": len((settings.GNANI_API_KEY or "").strip()) >= 10,
@@ -295,12 +327,14 @@ async def get_speech_and_ai_providers():
             "supported_locales": ["en-IN", "hi-IN", "or-IN", "te-IN"],
         },
         "prune_gateway": get_prune_telemetry(),
+        "featherless_ai": get_featherless_telemetry(),
         "adaption_labs": {
             "configured": has_adaption_credentials(),
             "base_url": settings.ADAPTION_BASE_URL,
             "domains": ["medical", "language"],
             "endpoint": "/api/translate/adaption/invent-dataset",
         },
+        "graphify": _get_graphify_summary(),
     }
 
 
